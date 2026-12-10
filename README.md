@@ -60,6 +60,14 @@ In Grafana, open **Explore**, select the **Loki** data source and try:
 {job="confluent-audit-log", service_name=~".*kafka.*"} | json | data_resourceName != ""
 ```
 
+To show everything for one cluster, match the end of `service_name` with the cluster ID. Label regexes are fully anchored and use RE2 syntax, so use `.*` (not a bare `*`) as the prefix:
+
+```logql
+{service_name=~".*lkc-rrgqg29"}
+```
+
+![Grafana Explore showing audit logs filtered to a single cluster ID](docs/explore-cluster-filter.png)
+
 Alloy promotes these low-cardinality fields to labels. Everything else stays in the JSON log line, so use `| json` to filter on it.
 
 | Label | Source field |
