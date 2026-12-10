@@ -17,7 +17,7 @@ services:
       - /etc/alloy/config.alloy
     env_file: .env.local   # AUDIT_KEY / AUDIT_SECRET
     environment:
-      AUDIT_BOOTSTRAP: ${AUDIT_BOOTSTRAP:-pkc-4ywp7.us-west-2.aws.confluent.cloud:9092}
+      AUDIT_BOOTSTRAP: ${AUDIT_BOOTSTRAP}
       AUDIT_TOPIC: ${AUDIT_TOPIC:-confluent-audit-log-events}
       LOKI_URL: http://loki:3100/loki/api/v1/push
     ports:
