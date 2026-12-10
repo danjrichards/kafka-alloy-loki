@@ -1,0 +1,33 @@
+auth_enabled: false
+server:
+  http_listen_port: 3100
+common:
+  instance_addr: 127.0.0.1
+  path_prefix: /loki
+  storage:
+    filesystem:
+      chunks_directory: /loki/chunks
+      rules_directory: /loki/rules
+  replication_factor: 1
+  ring:
+    kvstore:
+      store: inmemory
+schema_config:
+  configs:
+    - from: 2024-01-01
+      store: tsdb
+      object_store: filesystem
+      schema: v13
+      index:
+        prefix: index_
+        period: 24h
+limits_config:
+  allow_structured_metadata: true
+  # Audit events may be replayed from old offsets
+  reject_old_samples: false
+  volume_enabled: true
+ingester:
+  # The audit topic is replayed from its oldest offset (up to ~7d of history), so
+  # entries arrive far out of order. Loki accepts out-of-order writes within
+  # max_chunk_age/2, so widen it to ~15 days. Fine for a local setup.
+  max_chunk_age: 720h

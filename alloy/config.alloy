@@ -1,0 +1,52 @@
+// Consume Confluent Cloud audit log events (CloudEvents JSON) and push to Loki.
+
+loki.source.kafka "audit" {
+  brokers                = [sys.env("AUDIT_BOOTSTRAP")]
+  topics                 = [sys.env("AUDIT_TOPIC")]
+  group_id               = "alloy-audit-log-v2"
+  version                = "2.2.1"
+  use_incoming_timestamp = true
+  labels                 = { job = "confluent-audit-log" }
+
+  authentication {
+    type = "sasl"
+
+    sasl_config {
+      mechanism = "PLAIN"
+      user      = sys.env("AUDIT_KEY")
+      password  = sys.env("AUDIT_SECRET")
+      use_tls   = true
+    }
+  }
+
+  forward_to = [loki.process.audit.receiver]
+}
+
+loki.process "audit" {
+  // Promote a few low-cardinality fields to labels; everything else stays in the JSON line.
+  stage.json {
+    expressions = {
+      method_name  = "data.methodName",
+      service_name = "data.serviceName",
+      event_type   = "type",
+      status       = "data.authenticationInfo.result",
+    }
+  }
+
+  stage.labels {
+    values = {
+      service_name = "",
+      event_type   = "",
+      status       = "",
+      method_name  = "",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = sys.env("LOKI_URL")
+  }
+}
